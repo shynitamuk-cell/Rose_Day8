@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Theorem of Us | For Mishtidoi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,400;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #08020a;
+            --gold: #f7e7ce;
+            --rose: #ff4d6d;
+            --glass: rgba(18, 10, 25, 0.45);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg); color: #fdfdfd; font-family: 'Montserrat', sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+
+        #master-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+        /* Smooth Scene Transitions */
+        .scene { position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 2.5s ease, transform 2s ease; z-index: 10; transform: scale(1.05); }
+        .active { opacity: 1; pointer-events: all; transform: scale(1); }
+
+        .chamber-box { 
+            background: var(--glass); 
+            backdrop-filter: blur(15px); 
+            border-radius: 50px; 
+            padding: 60px 40px; 
+            width: 90%; 
+            max-width: 500px; 
+            text-align: center; 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+            border: 1px solid rgba(247, 231, 206, 0.15);
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; color: var(--gold); font-size: 4rem; margin-bottom: 5px; text-shadow: 0 0 15px rgba(255, 77, 109, 0.3); }
+        h2 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.4rem; letter-spacing: 5px; margin-bottom: 25px; font-weight: 400; }
+        p { font-family: 'Playfair Display', serif; line-height: 1.9; margin-bottom: 25px; font-size: 1.2rem; color: #f0f0f0; }
+
+        /* Interaction Elements */
+        input[type=text] { background: rgba(255,255,255,0.03); border: none; border-bottom: 2px solid var(--gold); color: white; padding: 12px; width: 80%; text-align: center; font-size: 1.3rem; font-family: 'Cinzel'; outline: none; margin-bottom: 20px; transition: 0.3s; }
+        input[type=text]:focus { border-bottom: 2px solid var(--rose); background: rgba(255,255,255,0.07); }
+        input[type=range] { width: 85%; accent-color: var(--rose); cursor: pointer; height: 5px; margin: 20px 0; }
+        
+        button { margin-top: 35px; background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 14px 45px; cursor: pointer; font-family: 'Cinzel'; transition: 0.6s; letter-spacing: 3px; border-radius: 2px; text-transform: uppercase; font-size: 0.9rem; }
+        button:hover { background: var(--gold); color: #000; box-shadow: 0 0 40px rgba(247, 231, 206, 0.4); transform: translateY(-2px); }
+
+        /* Success Layer */
+        #success-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 100; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .success-heart { font-size: 7rem; color: var(--rose); filter: drop-shadow(0 0 30px var(--rose)); animation: heartbeat 1.2s infinite ease-in-out; }
+        @keyframes heartbeat { 0% { transform: scale(1); } 15% { transform: scale(1.2); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+        /* Final Letter Design */
+        .scroll-container { 
+            background: #fffef5; color: #1a1a1a; padding: 70px 50px; 
+            max-width: 620px; border: 1px solid #d4af37; 
+            box-shadow: 0 0 100px rgba(0,0,0,0.9); 
+            font-family: 'Playfair Display', serif; position: relative; 
+            transform: translateY(100px); opacity: 0; transition: 4s cubic-bezier(0.1, 0.5, 0.1, 1); 
+        }
+        .scroll-container.open { transform: translateY(0); opacity: 1; }
+        .signature { font-family: 'Dancing Script', cursive; font-size: 2.8rem; color: #a01a1a; margin-top: 50px; text-align: right; line-height: 1; }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="master-canvas"></canvas>
+
+    <div id="scene-intro" class="scene active">
+        <h1 style="margin-bottom: 20px;">Hello, Mishtidoi.</h1>
+        <p style="letter-spacing: 4px; font-family: 'Cinzel'; font-size: 0.9rem; opacity: 0.8;">The Physics of Our Hearts</p>
+        <div style="font-size: 6rem; cursor: pointer; margin: 30px 0;" onclick="startFlow()">🥀</div>
+        <p style="font-size: 0.8rem; opacity: 0.4; text-transform: uppercase;">[ Click to enter our world ]</p>
+    </div>
+
+    <div id="scene-chamber" class="scene">
+        <div class="chamber-box">
+            <h2 id="chamber-title">First Connection</h2>
+            <p id="chamber-text">Your soul is a frequency I've memorized...</p>
+            <div id="chamber-input-area"></div>
+            <p id="hint-text" style="font-size: 0.85rem; color: var(--gold); margin-top: 30px; font-style: italic; opacity: 0.7;"></p>
+        </div>
+    </div>
+
+    <div id="success-layer">
+        <div class="success-heart">❤</div>
+        <h2 id="success-title" style="margin-top: 30px; font-family: 'Cinzel'; letter-spacing: 5px;">Soul Sync</h2>
+        <p id="success-msg" style="font-family: 'Dancing
+Script', cursive; font-size: 2.5rem; color: var(--gold); margin: 20px 0;"></p>
+        <button onclick="nextLevel()">Move Closer</button>
+    </div>
+
+    <div id="scene-final" class="scene">
+        <div class="scroll-container" id="final-scroll">
+            <h2 style="color: #3e2723; border-bottom: 2px solid #d4af37; padding-bottom: 15px; font-family: 'Cinzel'; margin-bottom: 35px;">The Theorem of Us</h2>
+            <p style="font-size: 1.3rem;">
+                <strong>My Dearest Mishtidoi,</strong><br><br>
+                They say physics is the study of everything, but I think it’s just the language we use to explain how we feel. From that first phone call to our promise of 50 years, you’ve become the constant in every one of my equations.
+            </p>
+            <p style="font-size: 1.3rem;">
+                Whether it’s the resonance of May 28th or the way the world disappears during our "safe-space" hugs, I am exactly where I belong. Our love is a divergent series—it has no limit, no end, and only grows larger with every second.
+            </p>
+            <div class="signature">Forever yours,<br>Aaluni 🌹</div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('master-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+        let currentLevel = 0;
+        let activeMode = 'ambient';
+        let userProgress = 0;
+
+        const data = [
+            { title: "The Encounter", text: "Euler discovered that some things are mathematically destined to return to their source. You are my home. What was the name of his destiny theorem?", type: "text", ans: "euler", hint: "Hint: It rhymes with 'spoiler'.", msg: "I found you.", mode: "stars" },
+            { title: "The Resonance", text: "Two oscillators vibrating in harmony. Our souls found their natural frequency on May 28th. Sync them now.", type: "slider", hint: "Slide until our heartbeats are one.", msg: "We are in sync.", mode: "heartbeat" },
+            { title: "The Safe Space", text: "Like an Azeotrope, we are a mixture so perfect that no boiling point can separate us. Merge our paths.", type: "slider", hint: "Slide to reach the perfect ratio.", msg: "Inseparable.", mode: "spiral" },
+            { title: "The Lavender Glow", text: "Your chaos met my calm, and we created a beautiful pattern of peace. Let the aura surround us.", type: "slider", hint: "Slide to embrace the warmth.", msg: "Pure peace.", mode: "aura" },
+            { title: "The Spark", text: "Even across the distance, the London attraction induces a spark. Can you feel it?", type: "button", hint: "Induce the connection.", msg: "A flash of forever.", mode: "blink" },
+            { title: "The 50-Year Infinity", text: "A promise that doesn't settle. A sequence that reaches for the stars. Step into our future.", type: "button", hint: "Unlock our infinity.", msg: "To the end of time.", mode: "infinity" }
+        ];
+
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; initParticles(); }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function initParticles() {
+            particles = [];
+            for(let i=0; i<120; i++) {
+                particles.push({ x: Math.random()*width, y: Math.random()*height, vx: (Math.random()-0.5)*1.2, vy: (Math.random()-0.5)*1.2, size: Math.random()*2.5+1, hue: Math.random()*20+340 });
+            }
+        }
+
+        function startFlow() { document.getElementById('scene-intro').classList.remove('active'); setTimeout(loadLevel, 500); }
+
+        function loadLevel() {
+            const level = data[currentLevel];
+            activeMode = level.mode;
+            userProgress = 0;
+            document.getElementById('chamber-title').innerText = level.title;
+            document.getElementById('chamber-text').innerText = level.text;
+            document.getElementById('hint-text').innerText = level.hint;
+            const area = document.getElementById('chamber-input-area');
+            area.innerHTML = level.type === 'text' ? `<input type="text" id="text-input" placeholder="Theorem..."><br><button onclick="checkText()">Unlock</button>` : 
+                             level.type === 'slider' ? `<input type="range" min="0" max="100" value="0" oninput="updateSlider(this.value)"><br><button onclick="checkSlider()">Align</button>` :
+                             `<button onclick="triggerAction()">Spark</button>`;
+            document.getElementById('scene-chamber').classList.add('active');
+        }
+
+        function updateSlider(v) { userProgress = v; }
+        function checkText() { if(document.getElementById('text-input').value.toLowerCase().includes(data[currentLevel].ans)) triggerSuccess(); }
+        function checkSlider() { if(userProgress > 85) triggerSuccess(); }
+        function triggerAction() { userProgress = 100; setTimeout(triggerSuccess, 600); }
+
+        function triggerSuccess() {
+            document.getElementById('scene-chamber').classList.remove('active');
+            document.getElementById('success-msg').innerText = data[currentLevel].msg;
+            document.getElementById('success-layer').style.display = 'flex';
+        }
+
+        function nextLevel() {
+            document.getElementById('success-layer').style.display = 'none';
+            currentLevel++;
+            if(currentLevel < data.length) loadLevel();
+            else showFinal();
+        }
+
+        function showFinal() {
+            activeMode = 'infinity';
+            document.getElementById('scene-final').classList.add('active');
+            setTimeout(() => { document.getElementById('final-scroll').classList.add('open'); }, 800);
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(8, 2, 10, 0.18)';
+            ctx.fillRect(0,0,width,height);
+            const t = Date.now() * 0.0015;
+
+            particles.forEach((p, i) => {
+                if(activeMode === 'stars') {
+                    p.x += p.vx * 0.5; p.y += p.vy * 0.5; if(p.x<0||p.x>width) p.vx*=-1; if(p.y<0||p.y>height) p.vy*=-1;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.3 + Math.sin(t+i)*0.2})`;
+                } else if(activeMode === 'heartbeat') {
+                    let heart = Math.sin(t * 5 + p.x * 0.02) * (userProgress > 0 ? 60 : 15);
+                    p.y += ( (height/2 + heart) - p.y ) * 0.1; ctx.fillStyle = `hsla(345, 90%, 65%, 0.8)`;
+                } else if(activeMode === 'spiral') {
+                    let ang = t + (i * 0.15); let rad = (i * 3.5) * (userProgress/60);
+                    p.x = width/2 + Math.cos(ang) * rad; p.y = height/2 + Math.sin(ang) * rad; ctx.fillStyle = `hsla(190, 80%, 75%, 0.7)`;
+                } else if(activeMode === 'aura') {
+                    p.size = 3 + Math.sin(t*2 + i) * 6; ctx.fillStyle = `hsla(280, 70%, 85%, 0.4)`;
+                } else if(activeMode === 'blink') {
+                    p.size = Math.random() * 5; ctx.fillStyle = `hsla(345, 100%, 85%, 0.9)`;
+                } else if(activeMode === 'infinity') {
+                    p.y -= 8; if(p.y < 0) { p.y = height; p.x = Math.random()*width; }
+                    ctx.fillStyle = 'rgba(255,255,255,0.9)'; p.size = 2;
+                }
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
